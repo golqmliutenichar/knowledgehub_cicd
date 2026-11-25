@@ -245,8 +245,10 @@ output hubVnetId string = hub.id
 output hubVnetName string = hub.name
 output spokeVnetId string = spoke.id
 output spokeVnetName string = spoke.name
-output gatewaySubnetId string = hub.properties.subnets[0].id
-output firewallSubnetId string = hub.properties.subnets[1].id
-output firewallMgmtSubnetId string = hub.properties.subnets[2].id
-output peSubnetId string = spoke.properties.subnets[0].id
-output appsSubnetId string = spoke.properties.subnets[1].id
+// Look subnets up by name: Azure does not keep the order of the subnets array,
+// so an index such as subnets[0] can point to a different subnet after an update.
+output gatewaySubnetId string = resourceId('Microsoft.Network/virtualNetworks/subnets', hub.name, 'GatewaySubnet')
+output firewallSubnetId string = resourceId('Microsoft.Network/virtualNetworks/subnets', hub.name, 'AzureFirewallSubnet')
+output firewallMgmtSubnetId string = resourceId('Microsoft.Network/virtualNetworks/subnets', hub.name, 'AzureFirewallManagementSubnet')
+output peSubnetId string = resourceId('Microsoft.Network/virtualNetworks/subnets', spoke.name, 'KH-PrivateEndpoint-Subnet')
+output appsSubnetId string = resourceId('Microsoft.Network/virtualNetworks/subnets', spoke.name, 'KH-ContainerApps-Subnet')
