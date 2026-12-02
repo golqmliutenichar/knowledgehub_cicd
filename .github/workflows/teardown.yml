@@ -64,8 +64,10 @@ jobs:
           az network vpn-connection delete -g "$rg" -n KH-VPN-Connection || true
           echo "Deleting the gateway (10-20 minutes)..."
           az network vnet-gateway delete -g "$rg" -n KH-VPN-Gateway
-          az network public-ip delete -g "$rg" -n KH-VPNGateway-PublicIP || true
-          echo "VPN removed (the free local network gateway is kept)." >> "$GITHUB_STEP_SUMMARY"
+          # The gateway's public IP is kept on purpose: the next Deploy reuses it, so the address
+          # stays the same and pfSense (Remote Gateway) never has to be changed. Costs about 3-4 euro a month.
+          ip=$(az network public-ip show -g "$rg" -n KH-VPNGateway-PublicIP --query ipAddress -o tsv 2>/dev/null || true)
+          echo "VPN removed. Kept: the free local network gateway and the gateway's public IP ${ip} for pfSense." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Remove the firewall
         if: env.REMOVE_FIREWALL == 'true'
